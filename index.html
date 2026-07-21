@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>XDINARY HEROES ⋅ 歌曲淘汰賽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0f;
+    --surface:#16161e;
+    --surface-2:#1e1e29;
+    --line:#2a2a38;
+    --text:#f1efea;
+    --text-dim:#8b8a9a;
+    --accent:#d6ff3f;
+    --accent-2:#ff4d7a;
+    --accent-v:#8b7bff;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(139,123,255,0.14), transparent 60%),
+      radial-gradient(900px 600px at 90% 110%, rgba(214,255,63,0.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 60px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* giant faint flat-symbol watermark, XH's own "♭form" motif */
+  body::before{
+    content:"♭";
+    position:fixed;
+    right:-6vw;
+    bottom:-14vh;
+    font-size:70vh;
+    font-family:'Archivo Black', sans-serif;
+    color:rgba(255,255,255,0.025);
+    pointer-events:none;
+    z-index:0;
+    line-height:1;
+  }
+  .wrap{
+    width:100%;
+    max-width:560px;
+    position:relative;
+    z-index:1;
+  }
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .eyebrow b{color:var(--accent);font-weight:700;}
+  h1{
+    font-family:'Archivo Black', sans-serif;
+    font-weight:400;
+    font-size:clamp(22px, 6vw, 30px);
+    letter-spacing:-0.01em;
+    margin:2px 0 18px;
+    line-height:1.15;
+  }
+  h1 span{color:var(--accent);}
+
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    border-radius:99px;
+    background:var(--surface-2);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--accent-v), var(--accent));
+    border-radius:99px;
+    transition:width .35s ease;
+  }
+  .progress-meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    white-space:nowrap;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin:14px 0 22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .stat-row .big{
+    font-family:'Archivo Black', sans-serif;
+    color:var(--text);
+    font-size:15px;
+  }
+
+  /* match area */
+  .arena{ position:relative; }
+  .card{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px 22px;
+    cursor:pointer;
+    color:var(--text);
+    font-family:inherit;
+    position:relative;
+    transition:border-color .15s ease, transform .12s ease, background .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:hover{ border-color:var(--accent-v); background:var(--surface-2); }
+  .card:active{ transform:scale(0.985); }
+  .card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .card .tag{
+    display:inline-flex;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:99px;
+    padding:3px 9px;
+    margin-bottom:12px;
+  }
+  .card .title{
+    font-family:'Archivo Black', sans-serif;
+    font-weight:400;
+    font-size:clamp(19px, 5.4vw, 24px);
+    line-height:1.25;
+    letter-spacing:-0.01em;
+  }
+  .card .pick-hint{
+    position:absolute;
+    top:18px; right:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .card:hover .pick-hint{ opacity:1; }
+
+  .vsdivider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin:12px 0;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.1em;
+  }
+  .vsdivider::before, .vsdivider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .vsdivider .flat{ color:var(--accent-2); font-family:'Archivo Black',sans-serif; font-size:16px; }
+
+  /* glitch selection feedback */
+  .card.win{
+    border-color:var(--accent);
+    animation:winFlash .28s ease;
+  }
+  .card.lose{
+    opacity:.35;
+    animation:loseGlitch .28s ease;
+  }
+  @keyframes winFlash{
+    0%{ box-shadow:0 0 0 0 rgba(214,255,63,0); }
+    40%{ box-shadow:0 0 0 3px rgba(214,255,63,.5); }
+    100%{ box-shadow:0 0 0 0 rgba(214,255,63,0); }
+  }
+  @keyframes loseGlitch{
+    0%{ transform:translateX(0); filter:none; }
+    20%{ transform:translateX(-3px); filter:hue-rotate(30deg); }
+    40%{ transform:translateX(3px); }
+    60%{ transform:translateX(-2px); filter:hue-rotate(-20deg); }
+    100%{ transform:translateX(0); filter:none; opacity:.35; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card, .progress-fill{ transition:none; }
+    .card.win, .card.lose{ animation:none; }
+  }
+
+  footer.reset-row{
+    margin-top:26px;
+    display:flex;
+    justify-content:center;
+  }
+  .ghost-btn{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    padding:8px 14px;
+    border-radius:99px;
+    cursor:pointer;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .ghost-btn:hover{ color:var(--text); border-color:var(--accent-v); }
+
+  /* champion screen */
+  .champion-wrap{ text-align:center; padding-top:6px; }
+  .champion-wrap .flatbig{
+    font-family:'Archivo Black', sans-serif;
+    font-size:34px;
+    color:var(--accent);
+    display:block;
+    margin-bottom:6px;
+  }
+  .champion-wrap .eyebrow2{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.16em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+  .champion-card{
+    margin-top:14px;
+    background:linear-gradient(180deg, rgba(214,255,63,0.08), rgba(139,123,255,0.05));
+    border:1px solid var(--accent);
+    border-radius:20px;
+    padding:34px 24px;
+  }
+  .champion-card .title{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(26px, 8vw, 36px);
+    line-height:1.15;
+    margin-bottom:10px;
+  }
+  .champion-card .tag{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:99px;
+    padding:4px 12px;
+  }
+  .actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .primary-btn{
+    background:var(--accent);
+    color:#0b0b0f;
+    border:none;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.06em;
+    padding:12px 20px;
+    border-radius:99px;
+    cursor:pointer;
+  }
+  .primary-btn:hover{ filter:brightness(1.08); }
+
+  .ranking{
+    margin-top:30px;
+    text-align:left;
+    border-top:1px dashed var(--line);
+    padding-top:20px;
+    display:none;
+  }
+  .ranking.open{ display:block; }
+  .rank-tier{ margin-bottom:16px; }
+  .rank-tier h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--accent-2);
+    margin:0 0 8px;
+  }
+  .rank-tier ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+  .rank-tier li{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:13.5px;
+  }
+  .rank-tier li .a{ color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:11px; white-space:nowrap; }
+
+  .note{
+    margin-top:22px;
+    font-size:12px;
+    color:var(--text-dim);
+    line-height:1.6;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">
+    <span>XDINARY HEROES <b>♭</b> SONG BRACKET</span>
+    <span id="roundLabel">ROUND 1</span>
+  </div>
+  <h1>你心中的 <span>Xdinary Heroes</span> 神曲是哪一首?</h1>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-meta" id="progressMeta">0 / 0</div>
+  </div>
+  <div class="stat-row">
+    <span>剩餘 <span class="big" id="remainCount">0</span> 首</span>
+    <span id="totalLabel">共 0 首歌曲</span>
+  </div>
+
+  <div class="arena" id="arena"></div>
+
+  <footer class="reset-row">
+    <button class="ghost-btn" id="resetBtn">重新開始 / RESET</button>
+  </footer>
+
+  <p class="note">每輪從兩首歌中選出你比較喜歡的一首，一路淘汰到最後只剩一首冠軍曲。若歌曲數是單數，會有一首自動晉級（bye），不影響最終名次邏輯。</p>
+</div>
+
+<script>
+// ---- Xdinary Heroes 歷代發行歌曲（原創單曲/EP/專輯曲目，已排除純伴奏版與翻唱曲） ----
+const SONGS = [
+  {t:"Happy Death Day", a:"Non-album Single", y:2021},
+  {t:"Test Me", a:"Hello, World!", y:2022},
+  {t:"KNOCK DOWN", a:"Hello, World!", y:2022},
+  {t:"Sucker Punch!", a:"Hello, World!", y:2022},
+  {t:"Strawberry Cake", a:"Hello, World!", y:2022},
+  {t:"Pirates", a:"Hello, World!", y:2022},
+  {t:"Zzz..", a:"Overload", y:2022},
+  {t:"Hair Cut", a:"Overload", y:2022},
+  {t:"Lunatic", a:"Overload", y:2022},
+  {t:"Crack in the Mirror", a:"Overload", y:2022},
+  {t:"Ghost", a:"Overload", y:2022},
+  {t:"X-Mas", a:"Overload", y:2022},
+  {t:"Come into My Head", a:"Deadlock", y:2023},
+  {t:"Freakin' Bad", a:"Deadlock", y:2023},
+  {t:"Bicycle", a:"Deadlock", y:2023},
+  {t:"Checkmate", a:"Deadlock", y:2023},
+  {t:"Good Enough", a:"Deadlock", y:2023},
+  {t:"Man in the Box", a:"Deadlock", y:2023},
+  {t:"Dear H.", a:"Deadlock", y:2023},
+  {t:"Break the Brake", a:"Livelock", y:2023},
+  {t:"Freddy", a:"Livelock", y:2023},
+  {t:"PLUTO", a:"Livelock", y:2023},
+  {t:"Enemy", a:"Livelock", y:2023},
+  {t:"Bad Chemical", a:"Livelock", y:2023},
+  {t:"Paranoid", a:"Livelock", y:2023},
+  {t:"AGAIN? AGAIN!", a:"Livelock", y:2023},
+  {t:"No Matter", a:"Troubleshooting", y:2024},
+  {t:"Little Things", a:"Troubleshooting", y:2024},
+  {t:"Undefined", a:"Troubleshooting", y:2024},
+  {t:"Paint It", a:"Troubleshooting", y:2024},
+  {t:"Money on My Mind", a:"Troubleshooting", y:2024},
+  {t:"Dreaming Girl", a:"Troubleshooting", y:2024},
+  {t:"Until the End of Time", a:"Troubleshooting", y:2024},
+  {t:"Walking to the Moon", a:"Troubleshooting", y:2024},
+  {t:"Moneyball", a:"Troubleshooting", y:2024},
+  {t:"Night of Fireworks", a:"Troubleshooting", y:2024},
+  {t:"Wego Wego", a:"OST Single", y:2024},
+  {t:"XH_winds_75", a:"Open ♭eta v6.1", y:2024},
+  {t:"XH_sand_75", a:"Open ♭eta v6.2", y:2024},
+  {t:"XH_waves_75", a:"Open ♭eta v6.3", y:2024},
+  {t:"XH_stone_75", a:"Open ♭eta v6.4", y:2024},
+  {t:"Night Before the End", a:"Live and Fall", y:2024},
+  {t:"Save Me", a:"Live and Fall", y:2024},
+  {t:"Boy Comics", a:"Live and Fall", y:2024},
+  {t:"Instead! (feat. Yoon Do-hyun)", a:"Live and Fall", y:2024},
+  {t:"FEELING NICE", a:"Live and Fall", y:2024},
+  {t:"XYMPHONY", a:"Live and Fall", y:2024},
+  {t:"Love and Fear", a:"Live and Fall", y:2024},
+  {t:"XH_WORLD_75", a:"Live and Fall", y:2024},
+  {t:"Addiction", a:"OST Single", y:2025},
+  {t:"Beautiful Life", a:"Beautiful Mind", y:2025},
+  {t:"George the Lobster", a:"Beautiful Mind", y:2025},
+  {t:"FIGHT ME", a:"Beautiful Mind", y:2025},
+  {t:"More than I Like", a:"Beautiful Mind", y:2025},
+  {t:"BBB (Bitter but Better)", a:"Beautiful Mind", y:2025},
+  {t:"Supernatural", a:"Beautiful Mind", y:2025},
+  {t:"Diamond", a:"Beautiful Mind", y:2025},
+  {t:"Lost and Found", a:"Lxve to Death", y:2025},
+  {t:"ICU", a:"Lxve to Death", y:2025},
+  {t:"FiRE (My Sweet Misery)", a:"Lxve to Death", y:2025},
+  {t:"Ashes to Ashes", a:"Lxve to Death", y:2025},
+  {t:"Spoiler!!!", a:"Lxve to Death", y:2025},
+  {t:"Love Tug of War", a:"Lxve to Death", y:2025},
+  {t:"LOVE ME 2 DEATH", a:"Lxve to Death", y:2025},
+  {t:"Break the Darkness", a:"OST Single", y:2025},
+  {t:"Rebellion", a:"YB feat. Xdinary Heroes", y:2025},
+  {t:"JOYFUL JOYFUL", a:"PEPPO feat. Xdinary Heroes", y:2025},
+  {t:"Helium Balloon", a:"Dead And", y:2026},
+  {t:"Voyager", a:"Dead And", y:2026},
+  {t:"No Cool Kids Zone", a:"Dead And", y:2026},
+  {t:"Hurt So Good", a:"Dead And", y:2026},
+  {t:"Rise High Rise", a:"Dead And", y:2026},
+  {t:"KTM", a:"Dead And", y:2026},
+  {t:"X Room", a:"Dead And", y:2026},
+];
+
+document.getElementById('totalLabel').textContent = `共 ${SONGS.length} 首歌曲`;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+let totalSongs, totalMatches, matchesDone, roundNumber, roundSongs, idx, nextRoundSongs, eliminated, champion, currentPair;
+
+function init(){
+  totalSongs = SONGS.length;
+  totalMatches = totalSongs - 1;
+  matchesDone = 0;
+  roundNumber = 1;
+  roundSongs = shuffle(SONGS);
+  idx = 0;
+  nextRoundSongs = [];
+  eliminated = [];
+  champion = null;
+  currentPair = null;
+  updateProgress();
+  advance();
+}
+
+function updateProgress(){
+  const pct = totalMatches === 0 ? 100 : Math.round((matchesDone/totalMatches)*100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressMeta').textContent = `${matchesDone} / ${totalMatches} 場`;
+  document.getElementById('remainCount').textContent = Math.max(totalSongs - matchesDone, champion ? 1 : 0);
+  document.getElementById('roundLabel').textContent = champion ? 'FINAL' : `ROUND ${roundNumber}`;
+}
+
+function advance(){
+  while(true){
+    if(idx+1 < roundSongs.length){
+      currentPair = [roundSongs[idx], roundSongs[idx+1]];
+      renderMatch(currentPair[0], currentPair[1]);
+      return;
+    } else if(idx < roundSongs.length){
+      // odd one out auto-advances (bye)
+      nextRoundSongs.push(roundSongs[idx]);
+      idx++;
+      continue;
+    } else {
+      if(nextRoundSongs.length === 1){
+        champion = nextRoundSongs[0];
+        updateProgress();
+        renderChampion();
+        return;
+      } else {
+        roundSongs = shuffle(nextRoundSongs);
+        nextRoundSongs = [];
+        idx = 0;
+        roundNumber++;
+        continue;
+      }
+    }
+  }
+}
+
+function choose(winner, loser, winEl, loseEl){
+  winEl.classList.add('win');
+  loseEl.classList.add('lose');
+  winEl.disabled = true;
+  loseEl.disabled = true;
+  eliminated.push({...loser, round: roundNumber});
+  nextRoundSongs.push(winner);
+  matchesDone++;
+  idx += 2;
+  updateProgress();
+  setTimeout(()=>{ advance(); }, 260);
+}
+
+function renderMatch(a, b){
+  const arena = document.getElementById('arena');
+  arena.innerHTML = `
+    <button class="card" id="cardA">
+      <span class="pick-hint">選這首 →</span>
+      <span class="tag">${a.a} · ${a.y}</span>
+      <div class="title">${a.t}</div>
+    </button>
+    <div class="vsdivider"><span class="flat">♭</span>VS<span class="flat">♭</span></div>
+    <button class="card" id="cardB">
+      <span class="pick-hint">選這首 →</span>
+      <span class="tag">${b.a} · ${b.y}</span>
+      <div class="title">${b.t}</div>
+    </button>
+  `;
+  const cardA = document.getElementById('cardA');
+  const cardB = document.getElementById('cardB');
+  cardA.onclick = () => choose(a, b, cardA, cardB);
+  cardB.onclick = () => choose(b, a, cardB, cardA);
+}
+
+function keyHandler(e){
+  if(champion || !currentPair) return;
+  const cardA = document.getElementById('cardA');
+  const cardB = document.getElementById('cardB');
+  if(!cardA || !cardB) return;
+  if(e.key === 'ArrowLeft'){ cardA.click(); }
+  else if(e.key === 'ArrowRight'){ cardB.click(); }
+}
+document.addEventListener('keydown', keyHandler);
+
+function renderChampion(){
+  const arena = document.getElementById('arena');
+  const finalRound = roundNumber;
+  arena.innerHTML = `
+    <div class="champion-wrap">
+      <span class="flatbig">♭</span>
+      <span class="eyebrow2">你的冠軍曲</span>
+      <div class="champion-card">
+        <div class="title">${champion.t}</div>
+        <span class="tag">${champion.a} · ${champion.y}</span>
+      </div>
+      <div class="actions">
+        <button class="primary-btn" id="rankToggle">查看完整名次</button>
+        <button class="ghost-btn" id="restartBtn2" style="padding:12px 20px;">再玩一次</button>
+      </div>
+      <div class="ranking" id="rankingBox"></div>
+    </div>
+  `;
+  document.getElementById('restartBtn2').onclick = init;
+  document.getElementById('rankToggle').onclick = () => {
+    const box = document.getElementById('rankingBox');
+    if(!box.classList.contains('open')){
+      box.innerHTML = buildRankingHTML(finalRound);
+    }
+    box.classList.toggle('open');
+    document.getElementById('rankToggle').textContent = box.classList.contains('open') ? '隱藏名次' : '查看完整名次';
+  };
+}
+
+function buildRankingHTML(finalRound){
+  let html = '';
+  for(let r = finalRound; r >= 1; r--){
+    const group = eliminated.filter(e => e.round === r);
+    if(group.length === 0) continue;
+    const label = (r === finalRound) ? '亞軍 · 決賽落敗' : `第 ${r} 輪淘汰 (${group.length} 首)`;
+    const items = group.map(s => `<li><span>${s.t}</span><span class="a">${s.a} · ${s.y}</span></li>`).join('');
+    html += `<div class="rank-tier"><h3>${label}</h3><ul>${items}</ul></div>`;
+  }
+  return html;
+}
+
+document.getElementById('resetBtn').onclick = init;
+
+init();
+</script>
+</body>
+</html>
