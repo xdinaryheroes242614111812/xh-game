@@ -356,6 +356,10 @@
     <button class="ghost-btn" id="resetBtn">重新開始 / RESET</button>
   </footer>
 
+  <div style="display:flex; justify-content:center; margin-top:14px; opacity:.75;">
+    <img src="https://visitor-badge.laobi.icu/badge?page_id=xdinaryheroes242614111812.XHZ&left_color=%2317171e&right_color=%23d6ff3f&left_text=%E8%A8%AA%E5%AE%A2%E6%AC%A1%E6%95%B8" alt="訪客次數" style="border-radius:6px;">
+  </div>
+
   <p class="note">每輪從兩首歌中選出你比較喜歡的一首，一路淘汰到最後只剩一首冠軍曲。若歌曲數是單數，會有一首自動晉級（bye），不影響最終名次邏輯。</p>
 </div>
 
@@ -440,6 +444,24 @@ const SONGS = [
 
 document.getElementById('totalLabel').textContent = `共 ${SONGS.length} 首歌曲`;
 
+// ---- 把「有人玩」「有人選出冠軍曲」偷偷送進 Google 表單，當作簡易資料庫 ----
+const FORM_ACTION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdXZFTw9NA857PPkI-oCiHdsNJ4sFW6VXaVZW62fzFa8H6DSA/formResponse';
+const FORM_ENTRY_EVENT = 'entry.993420643';
+const FORM_ENTRY_CHAMPION = 'entry.430604789';
+function trackEvent(eventName, championTitle){
+  try{
+    const params = new URLSearchParams();
+    params.append(FORM_ENTRY_EVENT, eventName);
+    params.append(FORM_ENTRY_CHAMPION, championTitle || '');
+    fetch(FORM_ACTION_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: params.toString()
+    }).catch(()=>{});
+  }catch(e){ /* 追蹤失敗也不能讓遊戲壞掉，直接忽略 */ }
+}
+
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -489,6 +511,7 @@ function advance(){
       if(nextRoundSongs.length === 1){
         champion = nextRoundSongs[0];
         updateProgress();
+        trackEvent('result', champion.t);
         renderChampion();
         return;
       } else {
@@ -589,6 +612,7 @@ function buildRankingHTML(finalRound){
 
 document.getElementById('resetBtn').onclick = init;
 
+trackEvent('visit');
 init();
 </script>
 </body>
